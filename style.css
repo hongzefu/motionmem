@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+:root{font-family:Arial,"Helvetica Neue",sans-serif;color:#292e33;background:white;font-size:17px;line-height:1.65}
+body{margin:0}.wrap{max-width:864px;margin:auto;padding:0 24px}.mast{text-align:center;padding:54px 0 22px}.mast h1{font-size:clamp(40px,6vw,60px);letter-spacing:-.05em;line-height:1.05;margin:0 0 18px;color:#171c22}.mast h1 span{display:block;max-width:790px;margin:12px auto 0;font-size:clamp(22px,3.6vw,35px);letter-spacing:-.03em;line-height:1.2}.mast p{margin:5px auto}.mast small,.meta,figcaption,.hint{font-size:14px;color:#59616a}.mast .authors{color:#275b8e}.mast a{margin-top:12px}
+h2{font-size:32px;letter-spacing:-.025em;line-height:1.18;text-align:center;margin:0 0 18px}section{padding:32px 0 8px}h3{font-size:24px;line-height:1.25;margin:26px 0 10px}h4{font-size:19px;margin:20px 0 5px}p{margin:8px 0 14px}a{color:#265b88;text-underline-offset:3px}.button,button{display:inline-block;border:1px solid #cdd3d8;border-radius:5px;background:white;color:#293741;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}.primary,button[aria-pressed=true]{background:#28343e;color:white}.fig,figure{margin:18px 0}.fig img,.placeholder,.reconvideo{width:100%;height:auto;display:block}.placeholder{max-width:560px}.two,.clips,.window,.taskgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.two figure,.window figure,.clips figure{margin:8px 0}.viewer{margin:16px 0 25px}.vhead,.controls,.switch,.slider{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.vhead{justify-content:space-between}.clipframe{aspect-ratio:2/1;overflow:hidden;background:#eee}.clipframe video{width:100%;height:100%;object-fit:contain;object-position:center}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.controls input,.slider input{flex:1;accent-color:#376d98}.controls output,.slider output{font-variant-numeric:tabular-nums}.task video,.window img{width:100%;height:auto}.task h3{font-size:18px;margin:6px 0}.task p{font-size:15px}.scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px 9px;text-align:right}td:first-child,th:first-child{text-align:left}.ours{background:#edf3f8}.results{padding:10px 0}details{border-top:1px solid #dce1e5;padding:10px 0}summary{cursor:pointer;font-size:15px;font-weight:600}.results details{margin:10px 0}#analysis{margin-top:34px;border-top:1px solid #ddd}#limits{margin-top:24px}pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:15px;font-size:13px}footer{margin-top:28px;padding:20px 0;color:#59616a;font-size:13px}sup{font-size:.7em}
+@media(max-width:600px){.wrap{padding-inline:18px}.mast{padding-top:32px}.two,.taskgrid{grid-template-columns:1fr}.clips,.window{gap:6px}.three figcaption{font-size:12px}section{padding-top:24px}h2{font-size:28px}.meta{font-size:12px}}
+
+.pick{display:inline-flex;gap:8px;align-items:center}.pick select{font:inherit;padding:5px 10px}.outcome{color:#52606a}.table-links a{display:inline-block}.clips.three figure{min-width:0}.clips.three figcaption{overflow-wrap:anywhere}.table-links strong{margin-right:8px}#reconstruction{padding-bottom:64px}
+
+
+.toc{position:fixed;left:max(12px,calc(50vw - 666px));top:76px;width:180px;font-size:14px}.toc nav{display:grid;border-left:1px solid #dae0e4}.toc strong,.toc a{padding:4px 10px}.toc a{text-decoration:none;color:#55616b;line-height:1.4}.toc a.sub{font-size:13px;padding-left:19px}.toc a[aria-current]{color:#165b98;box-shadow:inset 2px 0 #3070a4;font-weight:bold}.toc-toggle{display:none}.toc nav strong{margin-bottom:5px}
+@media(min-width:1100px) and (max-width:1299px){.wrap{margin-left:207px;margin-right:auto}}
+@media(max-width:1099px){.toc{top:0;left:auto;position:sticky;z-index:3;width:100%;background:#fff;border-bottom:1px solid #ddd;padding:5px 18px}.toc-toggle{display:inline-block}.toc nav{display:none;position:absolute;top:100%;left:0;padding:8px 18px;background:white;box-shadow:0 4px 9px #0002;width:min(310px,100%)}.toc nav strong{display:none}.toc.open nav{display:grid}[id]{scroll-margin-top:52px}}
+.toc a.analysis-child{padding-left:30px;font-size:13px}.toc nav{max-height:calc(100dvh - 90px);overflow-y:auto}
+
+
+/* 1128 重构：三块共用的小部件（小标签、胶囊按钮、结论句、成败角标、翻页） */
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#59616a;margin-right:8px;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pills.center{justify-content:center}
+.pills button{border-radius:999px;padding:5px 14px;font-size:13px;line-height:1.4}
+.pills.small button{padding:3px 11px;font-size:12px}
+.lead{font-size:15.5px;line-height:1.55;margin:10px 0 14px;padding:9px 14px;background:#f4f6f8;border-left:3px solid #3070a4;border-radius:0 5px 5px 0}
+.badge{position:absolute;top:8px;right:8px;z-index:1;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.5;padding:1px 7px;border-radius:3px;color:#fff;background:#1f7a4d}
+.badge[data-outcome=failure]{background:#b3261e}
+.pager{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-variant-numeric:tabular-nums;color:#59616a}
+.pager button{border-radius:999px;width:28px;height:28px;padding:0;font-size:15px;line-height:1}
+.pager button:disabled{opacity:.45;cursor:default}
+
+/* 标题区按钮：论文 PDF 与尚未发布的代码（灰色、不可点） */
+.mast .mast-links .button{margin:12px 4px 0}
+.button.disabled{background:#eef0f2;color:#9aa3ab;border-color:#dfe3e7;cursor:default}

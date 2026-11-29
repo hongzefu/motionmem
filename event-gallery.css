@@ -1,0 +1,59 @@
+#event-gallery{margin-top:12px}
+#event-gallery .eg-legend{font-size:12px;line-height:1.5;color:#59616a;margin:0 0 16px}
+#event-gallery .eg-scale{display:inline-block;vertical-align:middle;width:100px;height:9px;margin:0 5px;background:linear-gradient(90deg,#000004 0%,#570f6d 25%,#bc3754 50%,#f98e08 75%,#fcffa4 100%);border:1px solid #d9dfe4;border-radius:2px}
+#event-gallery .eg-player{padding:14px 0 16px;border-top:1px solid #d9dfe4}
+#event-gallery .eg-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#event-gallery .eg-header h4{font-size:16px;margin:0;line-height:1.35}
+#event-gallery .eg-controls{display:flex;gap:5px;flex-shrink:0}
+#event-gallery .eg-controls button{font-size:15px;line-height:1;padding:5px 9px}
+#event-gallery .eg-controls button:disabled{opacity:.5;cursor:default}
+#event-gallery .eg-summary{font-size:12px;line-height:1.45;color:#59616a;margin:6px 0}
+#event-gallery .eg-counter{font-size:11.5px;line-height:1.4;font-variant-numeric:tabular-nums;margin:6px 0;min-height:1.4em}
+#event-gallery .eg-triplet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:600px}
+#event-gallery .eg-triplet figure{margin:0;min-width:0}
+#event-gallery .eg-triplet canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:3px;background:#edf0f2}
+#event-gallery .eg-triplet figcaption{font-size:11px;line-height:1.4;margin:3px 0 0;text-align:center}
+#event-gallery .eg-result,#event-gallery .eg-caption{font-size:11.5px;line-height:1.45;margin:5px 0 0;color:#59616a}
+#event-gallery .eg-result{min-height:2.9em}
+#event-gallery .eg-caption{min-height:2.9em}
+#event-gallery #reconstruction{scroll-margin-top:60px}
+@media(max-width:650px){
+  #event-gallery .eg-header{align-items:flex-start;flex-wrap:wrap;gap:6px}
+  #event-gallery .eg-header h4{font-size:15px}
+  #event-gallery .eg-triplet{gap:4px}
+  #event-gallery .eg-controls button{font-size:15px;padding:4px 8px}
+  #event-gallery .eg-summary,#event-gallery .eg-legend{font-size:11px}
+  #event-gallery .eg-counter,#event-gallery .eg-result,#event-gallery .eg-caption{font-size:10.5px}
+}
+@media(min-width:720px){#event-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}#event-gallery .eg-legend,#event-gallery .eg-player:last-child{grid-column:1/-1}}#event-gallery .eg-result{min-height:3em}
+@media(max-width:650px),(pointer:coarse){#event-gallery .eg-controls button{min-width:44px;min-height:44px}}
+
+/* 1128 重构：测试胶囊（带命中率）+ 单个大查看器；标签在图上方，判定为图上角标 */
+@media(min-width:720px){#event-gallery{display:block}}
+#event-gallery{margin-top:0}
+#event-gallery .eg-tabs{margin:4px 0 14px}
+#event-gallery .eg-tabs button{display:inline-flex;align-items:baseline;gap:7px}
+#event-gallery .eg-tabs b{font-variant-numeric:tabular-nums}
+#event-gallery .eg-player{border:0;padding:0}
+#event-gallery .eg-header{align-items:baseline;gap:16px;margin:0 0 8px}
+#event-gallery .eg-summary{font-size:13.5px;line-height:1.45;color:#293741;margin:0}
+#event-gallery .eg-stat{font-size:12.5px;color:#59616a;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#event-gallery .eg-stat b{color:#293741}
+#event-gallery .eg-triplet{max-width:none;gap:10px}
+#event-gallery .eg-triplet figure{position:relative}
+#event-gallery .eg-triplet figcaption{font-size:12.5px;font-weight:700;margin:0 0 4px}
+#event-gallery .eg-badge{top:32px}
+#event-gallery .eg-foot{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:12.5px;line-height:1.4;color:#59616a;min-height:28px}
+#event-gallery .eg-counter{margin:0;min-height:0;font-size:12.5px}
+#event-gallery .eg-result{margin:0 0 0 auto;min-height:0;font-size:12.5px;color:#293741;text-align:right}
+#event-gallery .eg-controls button{font-size:15px;padding:0;min-width:0;min-height:0}
+#event-gallery .eg-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:11.5px}
+#event-gallery .eg-key-box{display:inline-block;width:11px;height:11px;border:2px solid #00bfa9;margin-left:12px}
+@media(max-width:650px){#event-gallery .eg-header{flex-wrap:wrap;gap:4px}#event-gallery .eg-triplet{gap:4px}#event-gallery .eg-foot{flex-wrap:wrap}}
+#analysis section.tabpanel{padding-top:0}
+
+/* 1128 文字缩减：屏幕上只留结论句、四个胶囊、三个列标签、角标与页码；色条并到 RGB error 列标签旁 */
+#event-gallery .eg-triplet figcaption{display:flex;align-items:center;justify-content:center;gap:8px}
+#event-gallery .eg-triplet figcaption .eg-scale{width:70px;margin:0}
+#event-gallery .eg-foot{justify-content:center}
+#event-gallery .eg-badge{cursor:help}

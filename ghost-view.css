@@ -1,0 +1,3 @@
+.rs-ghost-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rs-ghost-note{font-size:12px;line-height:1.45;margin:7px 0;color:#3c4b5a}
+.rs-ghost-note strong::before{content:"";display:inline-block;width:9px;height:9px;background:#ffdc6d88;border:1.5px solid #977224;border-radius:1px;vertical-align:0;margin-right:5px}
