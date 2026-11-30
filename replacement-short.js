@@ -39,6 +39,17 @@
     let generation = 0, raf = 0, tickTime = 0, endSince = 0, loopCount = 0;
     let playing = true, ready = false, visible = false, intersecting = false, disposed = false;
     let clips = [], actionRanges = [], demoRanges = [];
+    // 两条主动作各自播放的原始帧区间，以及该区间在动作短片里的起始时间。默认两侧都播完整短片；
+    // 两侧的按下落在不同片段时（StopCube），各侧只播自己按下之前的那一段，同时开始、同时按下。
+    let sideRanges = [[], []], sideOffset = [0, 0];
+    const pressOf = side => (current()?.marks || []).find(mark => (mark.phase || 'action') === 'action' &&
+      (mark.kind === 'press' || /press/i.test(mark.label || '')) && aliases[mark.role] === side + 2 && Number.isFinite(mark.frame));
+    function splitSides() {
+      sideRanges = [actionRanges, actionRanges]; sideOffset = [0, 0];
+      const own = [0, 1].map(side => { const press = pressOf(side); return press ? actionRanges.find(([start, end]) => press.frame >= start && press.frame < end) : null; });
+      if (!own[0] || !own[1] || own[0] === own[1]) return;
+      sideRanges = own.map(range => [range]); sideOffset = own.map(range => clipTime(actionRanges, range[0], fps));
+    }
     let fullTimeline = null, timelineNodes = [], timelineCalls = [], timelineCursor = null, timelineBand = null, timelineSamples = null;
     const pendingMedia = new Set(), panel = target.closest('[data-tab="replace"]');
     const cancelMediaWaits = () => { for (const cancel of [...pendingMedia]) cancel(); };
@@ -94,28 +105,27 @@
       demos.forEach(demo => { demo.inset.dataset.playing = String(playing && visible && demo.ready); });
     }
     function drawMain() {
-      const frame = originalFrame(actionRanges, elapsed, fps);
+      const frame = originalFrame(sideRanges[0], elapsed, fps);
       target.dataset.originalFrame = frame === null ? '' : String(frame);
       mainVideos.forEach((video, side) => {
-        const press = (current()?.marks || []).find(mark => (mark.phase || 'action') === 'action' &&
-          (mark.kind === 'press' || /press/i.test(mark.label || '')) && aliases[mark.role] === side + 2 && Number.isFinite(mark.frame));
-        pressLabels[side].hidden = !press || frame === null;
-        if (press && frame !== null) {
-          const pressed = frame >= press.frame; pressLabels[side].textContent = 'Pressed'; pressLabels[side].hidden = !pressed;
+        const press = pressOf(side), own = originalFrame(sideRanges[side], elapsed, fps);
+        pressLabels[side].hidden = !press || own === null;
+        if (press && own !== null) {
+          const pressed = own >= press.frame; pressLabels[side].textContent = 'Pressed'; pressLabels[side].hidden = !pressed;
           pressLabels[side].dataset.pressed = String(pressed); pressLabels[side].title = press.label || `Recorded press at frame ${press.frame}`;
         }
       });
       updateTimeline(frame);
-      target.dispatchEvent(new CustomEvent('replacementframe', {bubbles: true, detail: {id: current()?.id, frame}}));
+      target.dispatchEvent(new CustomEvent('replacementframe', {bubbles: true, detail: {id: current()?.id, frame, replacedFrame: originalFrame(sideRanges[1], elapsed, fps)}}));
     }
     function synchronizeMain(force = false) {
       mainVideos.forEach((video, side) => {
         if (video.readyState < 2 || !Number.isFinite(video.duration)) return;
         const freeze = Number.isFinite(clips[side + 2]?.freezeAt) ? clips[side + 2].freezeAt : Math.max(0, video.duration - 1 / fps);
-        const time = Math.min(elapsed, freeze, Math.max(0, span - 1 / fps));
+        const at = sideOffset[side] + elapsed, time = Math.min(at, freeze, sideOffset[side] + Math.max(0, span - 1 / fps));
         if (force || Math.abs(video.currentTime - time) > 0.08) video.currentTime = time;
-        if (playing && visible && !endSince && elapsed < freeze && video.paused) video.play().catch(() => {});
-        else if (!playing || !visible || endSince || elapsed >= freeze) video.pause();
+        if (playing && visible && !endSince && at < freeze && video.paused) video.play().catch(() => {});
+        else if (!playing || !visible || endSince || at >= freeze) video.pause();
       });
       drawMain();
     }
@@ -139,7 +149,7 @@
         }
         raf = requestAnimationFrame(tick); return;
       }
-      if (mainVideos.some((video, side) => elapsed < (clips[side + 2]?.freezeAt ?? video.duration - 1 / fps) && video.readyState < 2)) {
+      if (mainVideos.some((video, side) => sideOffset[side] + elapsed < (clips[side + 2]?.freezeAt ?? video.duration - 1 / fps) && video.readyState < 2)) {
         tickTime = now; raf = requestAnimationFrame(tick); return;
       }
       if (tickTime) elapsed += Math.min((now - tickTime) / 1000, 0.15);
@@ -177,7 +187,7 @@
       applyDemoPlayback();
     }
     function seekOriginalFrame(frame) {
-      const at = clipTime(actionRanges, frame, fps);
+      const at = clipTime(sideRanges[0], frame, fps);
       if (at !== null && ready) {
         elapsed = Math.min(at, span - 1 / fps); endSince = 0; playing = false;
         synchronizeMain(true); applyDemoPlayback(); stopTick(); updateButtons();
@@ -259,8 +269,8 @@
         };
         tracks[index % 2].append(button); timelineNodes.push({window, button});
       });
-      actionRanges.slice(1).forEach(([start], i) => {
-        const from = actionRanges[i][1]; if (from >= start) return;
+      sideRanges[0].slice(1).forEach(([start], i) => {
+        const from = sideRanges[0][i][1]; if (from >= start) return;
         const cut = node('span', 'rs-timeline-cut'); cut.style.left = `${from / denominator * 100}%`; cut.style.width = `${(start - from) / denominator * 100}%`;
         cut.title = `Frames ${from}–${start - 1} are skipped in this clip`; body.append(cut);
       });
@@ -277,10 +287,10 @@
       body.onpointermove = event => { if (event.buttons === 1 && body.hasPointerCapture(event.pointerId)) seekPointer(event); };
       body.onkeydown = event => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault();
-        const frame = originalFrame(actionRanges, elapsed, fps) ?? 0;
-        let next = event.key === 'Home' ? actionRanges[0]?.[0] ?? 0 : event.key === 'End' ? actionRanges.at(-1)?.[1] - 1 : frame + (event.key === 'ArrowRight' ? 1 : -1);
-        if (clipTime(actionRanges, next, fps) === null) {
-          const candidates = actionRanges.flatMap(([a, b]) => [a, b - 1]);
+        const ranges = sideRanges[0], frame = originalFrame(ranges, elapsed, fps) ?? 0;
+        let next = event.key === 'Home' ? ranges[0]?.[0] ?? 0 : event.key === 'End' ? ranges.at(-1)?.[1] - 1 : frame + (event.key === 'ArrowRight' ? 1 : -1);
+        if (clipTime(ranges, next, fps) === null) {
+          const candidates = ranges.flatMap(([a, b]) => [a, b - 1]);
           if (event.key === 'ArrowRight') next = candidates.filter(value => value > frame).sort((a, b) => a - b)[0] ?? frame;
           if (event.key === 'ArrowLeft') next = candidates.filter(value => value < frame).sort((a, b) => b - a)[0] ?? frame;
         }
@@ -311,7 +321,7 @@
       const ok = await Promise.all(media.map((video, i) => mediaReady(video, picked[i], token)));
       if (token !== generation || !visible || disposed) return;
       if (!ok.slice(0, 2).every(Boolean)) { status.textContent = 'Could not load'; status.hidden = false; updateButtons(); return; }
-      span = actionRanges.length ? lengthOf(actionRanges, fps) : Math.max(...mainVideos.map(video => video.duration));
+      span = actionRanges.length ? Math.max(...sideRanges.map(ranges => lengthOf(ranges, fps))) : Math.max(...mainVideos.map(video => video.duration));
       elapsed = Math.min(elapsed, Math.max(0, span - 1 / fps));
       mainVideos.forEach(video => { if (video.videoWidth && video.videoHeight) video.parentElement.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; });
       demos.forEach((demo, side) => {
@@ -326,7 +336,7 @@
       generation++; cancelMediaWaits(); stopTick(); ready = false; elapsed = 0; endSince = 0; loopCount = 0; playing = true;
       const group = groups[groupIndex], example = current(); if (!example) return;
       target.dataset.groupId = group.id; target.dataset.exampleId = example.id;
-      fps = example.fps || 30; actionRanges = rangesFor(example, 'action'); demoRanges = rangesFor(example, 'demo');
+      fps = example.fps || 30; actionRanges = rangesFor(example, 'action'); demoRanges = rangesFor(example, 'demo'); splitSides();
       [...condition.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === groupIndex)));
       count.textContent = `${exampleIndex + 1} / ${group.examples.length}`; previous.disabled = next.disabled = group.examples.length < 2;
       clips = Array(4).fill(null); (example.clips || []).forEach((clip, i) => { const slot = aliases[clip.role] ?? i; if (slot < 4) clips[slot] = clip; });

@@ -33,12 +33,11 @@
       // 只写当前子目标的名称；处在示范段时在名称后加「(demo)」。
       tag.textContent='Current subgoal';
       text.textContent=ended?'Episode ended':index<0?'–':rows[index].goal.label+(active?'':' (demo)');
-      // 三态（帧记忆对一个子目标的掌握程度）：落进 2 帧及以上才算看到；只有 1 帧是一个瞬间，看不出动作；0 帧即漏掉。
+      // 三态（帧记忆对一个子目标的掌握程度）：落进 2 帧及以上才算看到；只有 1 帧是一个瞬间，看不出动作（浅色实心）；0 帧即漏掉。
       // 示范段和执行段的子目标用同一套画法、同一套颜色：还没到的为浅色，到了的按三态，当前子目标加深色描边。
       const paint=(goal,interval)=>{
-        const inside=snapshots?.filter(f=>f>=goal.start&&f<=goal.end)||[],span=goal.end-goal.start+1;
+        const inside=snapshots?.filter(f=>f>=goal.start&&f<=goal.end)||[];
         interval.dataset.state=snapshots===null?'unknown':inside.length>=2?'covered':inside.length===1?'single':frontier>=goal.start?'missed':'future';
-        interval.style.setProperty('--notch',inside.length===1?((inside[0]-goal.start+.5)/span*100)+'%':'50%');
         interval.title=goal.label+' · frames '+goal.start+'–'+goal.end+(snapshots===null?'':' · '+inside.length+' sampled frame'+(inside.length===1?'':'s'));
       };
       demoRows.forEach(({goal,interval})=>{

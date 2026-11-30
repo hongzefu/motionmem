@@ -118,20 +118,11 @@ toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toc.classList.togg
 links.forEach(link=>link.addEventListener('click',closeToc));
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && toc.classList.contains('open')){closeToc();toggle.focus();}});
 function highlight(){
- const sections=links.filter(link=>!link.dataset.analysis);
+ const sections=links;
  let current=sections[0];
  for(const link of sections){if(document.querySelector(link.hash).getBoundingClientRect().top<=100)current=link;}
  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)current=sections.at(-1);
- const analysisTop=document.getElementById('analysis').getBoundingClientRect().top;
- const selectedAnalysis=links.some(link=>link.dataset.analysis && link.hash===location.hash);
- if(current.hash==='#analysis' || (selectedAnalysis && analysisTop>=0 && analysisTop<window.innerHeight*.8)){
-   const active=document.querySelector('#analysis-tabs [aria-pressed="true"]')?.dataset.tab;
-   current=(active && links.find(link=>link.dataset.analysis===active))||current;
- }
  for(const link of links){if(link===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
 }
-document.addEventListener('analysischanged',e=>{
- for(const link of links){if(link.dataset.analysis===e.detail)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
-});
 window.addEventListener('scroll',highlight,{passive:true});window.addEventListener('load',highlight);highlight();
 

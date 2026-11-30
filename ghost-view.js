@@ -67,7 +67,8 @@
     ctx.strokeStyle='#ffe077';ctx.lineWidth=1.4;ctx.strokeRect(x-5,y-5,10,10);
   }
   document.addEventListener('replacementframe', e => {
-    const {id,frame}=e.detail;
+    // 叠加层画在替换一侧的画面上，要用替换一侧自己正在播放的帧（两侧各播各的片段时与原始一侧不同）。
+    const {id}=e.detail, frame=e.detail.replacedFrame ?? e.detail.frame;
     const record=window.stopCubeGhost?.[id];
     if (!record || !Number.isInteger(frame)) return;
     const player=e.target;

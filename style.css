@@ -28,3 +28,6 @@ h2{font-size:32px;letter-spacing:-.025em;line-height:1.18;text-align:center;marg
 /* 标题区按钮：论文 PDF 与尚未发布的代码（灰色、不可点） */
 .mast .mast-links .button{margin:12px 4px 0}
 .button.disabled{background:#eef0f2;color:#9aa3ab;border-color:#dfe3e7;cursor:default}
+/* 1130：页首直接放 Method 的结构图与两段说明，之后才是 Abstract；作者名链到各自主页 */
+.lead-method{padding-top:6px}.lead-method figure{margin-top:10px}
+.mast .authors a{color:inherit;text-decoration:none;margin:0}.mast .authors a:hover,.mast .authors a:focus-visible{text-decoration:underline}
